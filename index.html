@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuis Biologi Kelas IX — Melawan Galactus</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    /* Font utama Inter dengan nuansa kosmik */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070913;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Latar langit kosmik berlapis */
+    .cosmic-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(236, 72, 153, 0.18) 0%, transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(14, 165, 233, 0.16) 0%, transparent 50%),
+        linear-gradient(180deg, #060811 0%, #0b0f22 50%, #060811 100%);
+    }
+
+    /* Animasi denyut energi Galactus */
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 20px rgba(168, 85, 247, 0.35), 0 0 40px rgba(236, 72, 153, 0.15);
+      }
+      50% {
+        box-shadow: 0 0 32px rgba(168, 85, 247, 0.6), 0 0 60px rgba(236, 72, 153, 0.3);
+      }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .galactus-glow {
+      animation: pulseGlow 3.2s infinite ease-in-out;
+    }
+
+    .float-slow {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+
+    /* Kontras tegas antar lapisan agar latar kartu, tombol opsi, dan teks tidak pernah sama */
+    .quiz-card {
+      background-color: #11162a;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+    }
+
+    .option-btn {
+      background-color: #1e293b;
+      color: #f8fafc;
+      border: 1.5px solid #334155;
+      transition: transform 0.14s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background-color: #273549;
+      border-color: #a855f7;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(168, 85, 247, 0.2);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* Warna status jawaban benar (hijau) & salah (merah) */
+    .option-correct {
+      background-color: #14532d !important;
+      border-color: #22c55e !important;
+      color: #dcfce7 !important;
+      box-shadow: 0 0 20px rgba(34, 197, 94, 0.35) !important;
+    }
+
+    .option-wrong {
+      background-color: #7f1d1d !important;
+      border-color: #ef4444 !important;
+      color: #fee2e2 !important;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.35) !important;
+    }
+
+    .option-dimmed {
+      background-color: #161e2e !important;
+      border-color: #263244 !important;
+      color: #94a3b8 !important;
+      opacity: 0.72;
+    }
+  </style>
+</head>
+<body class="cosmic-bg min-h-screen antialiased selection:bg-purple-500 selection:text-white">
+  <div id="app" class="min-h-screen flex flex-col justify-between">
+    <!-- Header Kosmik -->
+    <header class="w-full border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <!-- Ikon SVG Helm Kosmik Galactus -->
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-600 via-fuchsia-600 to-amber-500 p-0.5 flex items-center justify-center shrink-0 shadow-lg shadow-purple-900/40">
+            <div class="w-full h-full bg-slate-950 rounded-[10px] flex items-center justify-center">
+              <svg class="w-6 h-6 text-fuchsia-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 2L4 7v6c0 5.25 3.4 9.74 8 11 4.6-1.26 8-5.75 8-11V7l-8-5z" />
+                <path d="M8 11h8" />
+                <path d="M12 7v10" />
+              </svg>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-widest text-fuchsia-400">Pertempuran Kosmik Biologi</p>
+            <h1 class="text-base sm:text-lg font-extrabold text-white leading-tight">
+              Kuis Biologi Kelas IX — Melawan Galactus
+            </h1>
+          </div>
+        </div>
+
+        <div id="header-player-badge" class="hidden items-center gap-2 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-1.5 text-xs sm:text-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-400">Komandan:</span>
+          <span id="badge-player-name" class="font-bold text-amber-300">Penjaga Semesta</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Area Utama -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <!-- ==================== LAYAR 1: SETUP / LOBI AWAL ==================== -->
+      <section id="start-screen" class="space-y-6">
+        <div class="quiz-card rounded-3xl p-6 sm:p-8 galactus-glow relative overflow-hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+            <!-- Kolom Kiri: Narasi Galactus & Informasi Bank Soal -->
+            <div class="lg:col-span-7 space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-950/90 border border-purple-500/40 text-purple-200 text-xs font-semibold">
+                <span>⚡ Ancaman Pemakan Planet Terdeteksi</span>
+              </div>
+
+              <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+                Hentikan <span class="text-transparent bg-clip-text bg-gradient-to-r from-fuchsia-400 via-purple-400 to-amber-300">Galactus</span> dengan Pengetahuan Biologi!
+              </h2>
+
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+                Galactus mendekati orbit Bumi untuk menyerap energi kehidupan! Setiap jawaban Biologi yang tepat akan menembakkan <strong class="text-emerald-300">Ledakan Energi Kosmik</strong> untuk menurunkan HP Galactus. Bank soal ini memuat <strong id="total-questions-label" class="text-amber-300">33</strong> soal pilihan ganda lengkap dari dokumen <em>x IX STL BIO S GANJIL 2022-2023.docx</em>.
+              </p>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-3.5">
+                  <p class="text-xs text-slate-400 font-medium">Total Soal</p>
+                  <p id="stat-total-soal" class="text-xl font-extrabold text-white mt-0.5">33 Soal</p>
+                </div>
+                <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-3.5">
+                  <p class="text-xs text-slate-400 font-medium">Pengacakan</p>
+                  <p class="text-sm font-bold text-fuchsia-300 mt-1">Soal &amp; Opsi Teracak</p>
+                </div>
+                <div class="rounded-2xl bg-slate-900/95 border border-slate-700/80 p-3.5">
+                  <p class="text-xs text-slate-400 font-medium">Rumus Skor</p>
+                  <p class="text-sm font-bold text-emerald-300 mt-1">(Benar ÷ Total) × 100</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan: Ilustrasi SVG Galactus -->
+            <div class="lg:col-span-5 flex flex-col items-center justify-center bg-slate-950/80 border border-purple-500/25 rounded-2xl p-5 float-slow">
+              <svg class="w-36 h-36 sm:w-44 sm:h-44" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Kosmik Galactus">
+                <circle cx="100" cy="100" r="84" fill="url(#galactusAura)" fill-opacity="0.25" />
+                <circle cx="100" cy="100" r="68" stroke="#a855f7" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 6" />
+                <!-- Helm Kosmik Ungu & Magenta -->
+                <path d="M55 72C55 42 75 24 100 24C125 24 145 42 145 72L154 128L126 116L100 132L74 116L46 128L55 72Z" fill="#7e22ce" stroke="#e879f9" stroke-width="3" />
+                <!-- Sirip/Detail Helm -->
+                <path d="M100 24V118" stroke="#f0abfc" stroke-width="2.5" stroke-opacity="0.7" />
+                <path d="M56 76L82 88M144 76L118 88" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" />
+                <!-- Wajah & Mata Bersinar -->
+                <path d="M72 92H128L120 152L100 166L80 152L72 92Z" fill="#1e1b4b" stroke="#c084fc" stroke-width="2.5" />
+                <ellipse cx="86" cy="112" rx="8" ry="4.5" fill="#fbbf24" />
+                <ellipse cx="114" cy="112" rx="8" ry="4.5" fill="#fbbf24" />
+                <path d="M90 136H110" stroke="#f472b6" stroke-width="3" stroke-linecap="round" />
+                <defs>
+                  <radialGradient id="galactusAura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(100 100) rotate(90) scale(84)">
+                    <stop stop-color="#c084fc" />
+                    <stop offset="1" stop-color="#0f172a" stop-opacity="0" />
+                  </radialGradient>
+                </defs>
+              </svg>
+              <span class="mt-2 text-xs font-bold tracking-wider uppercase text-amber-300 bg-amber-950/70 border border-amber-500/30 px-3 py-1 rounded-full">
+                HP Awal Galactus: 100%
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Form Input Nama Pemain & Durasi Waktu -->
+        <div class="quiz-card rounded-3xl p-6 sm:p-8 space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Input Nama Pemain -->
+            <div class="space-y-2">
+              <label for="player-name-input" class="block text-sm font-bold text-slate-200">
+                Nama Pemain / Komandan Kosmik
+              </label>
+              <input
+                id="player-name-input"
+                type="text"
+                maxlength="40"
+                placeholder="Contoh: Nadira / Penjaga Bumi"
+                class="w-full rounded-xl bg-slate-900 border border-slate-600 focus:border-fuchsia-400 focus:ring-2 focus:ring-fuchsia-500/30 px-4 py-3 text-white placeholder-slate-400 outline-none transition"
+              />
+              <p class="text-xs text-slate-400">
+                Jika dikosongkan, sistem otomatis memakai nama <span class="text-slate-200 font-medium">"Penjaga Kosmik"</span>.
+              </p>
+            </div>
+
+            <!-- Pilihan Durasi Waktu per Soal -->
+            <div class="space-y-2">
+              <span class="block text-sm font-bold text-slate-200">
+                Pilih Durasi Waktu per Soal
+              </span>
+              <div id="duration-options" class="grid grid-cols-3 gap-2.5" role="radiogroup" aria-label="Durasi waktu per soal">
+                <button
+                  type="button"
+                  data-duration="15"
+                  class="duration-btn rounded-xl px-3 py-3 text-sm font-bold border transition bg-slate-900 text-slate-200 border-slate-600 hover:border-purple-400"
+                >
+                  15 Detik
+                </button>
+                <button
+                  type="button"
+                  data-duration="30"
+                  class="duration-btn rounded-xl px-3 py-3 text-sm font-bold border transition bg-purple-600 text-white border-purple-300 shadow-md shadow-purple-900/50"
+                >
+                  30 Detik
+                </button>
+                <button
+                  type="button"
+                  data-duration="60"
+                  class="duration-btn rounded-xl px-3 py-3 text-sm font-bold border transition bg-slate-900 text-slate-200 border-slate-600 hover:border-purple-400"
+                >
+                  1 Menit
+                </button>
+              </div>
+              <p id="selected-duration-note" class="text-xs text-purple-300">
+                Durasi aktif: 30 detik setiap soal.
+              </p>
+            </div>
+          </div>
+
+          <!-- Tombol Mulai Kuis -->
+          <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-800">
+            <p class="text-xs sm:text-sm text-slate-300">
+              Siap bertarung? Tekan tombol di samping untuk mengacak seluruh soal &amp; opsi jawaban.
+            </p>
+            <button
+              id="start-quiz-btn"
+              type="button"
+              class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 hover:from-fuchsia-500 hover:via-purple-500 hover:to-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-purple-900/50 border border-purple-300/30 active:scale-[0.99] transition cursor-pointer"
+            >
+              🚀 Mulai Pertarungan Kuis
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== LAYAR 2: PERMAINAN / SOAL AKTIF ==================== -->
+      <section id="quiz-screen" class="hidden space-y-5">
+        <!-- Panel Status Pertarungan Melawan Galactus -->
+        <div class="quiz-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-1 rounded-lg bg-fuchsia-950 border border-fuchsia-500/40 text-fuchsia-300 text-xs font-extrabold uppercase">
+                Boss: Galactus
+              </span>
+              <span id="battle-status-text" class="text-xs sm:text-sm font-semibold text-slate-200">
+                Galactus mengancam sektor tata surya!
+              </span>
+            </div>
+            <div class="flex items-center gap-4 text-xs sm:text-sm font-bold">
+              <span class="text-emerald-300">Benar: <span id="live-correct-count">0</span></span>
+              <span class="text-amber-300">HP Galactus: <span id="galactus-hp-text">100%</span></span>
+            </div>
+          </div>
+
+          <!-- Bar HP Galactus -->
+          <div class="w-full h-3.5 rounded-full bg-slate-900 border border-slate-700 overflow-hidden">
+            <div
+              id="galactus-hp-bar"
+              class="h-full bg-gradient-to-r from-rose-500 via-fuchsia-500 to-purple-500 transition-all duration-500 ease-out"
+              style="width: 100%;"
+            ></div>
+          </div>
+        </div>
+
+        <!-- Kartu Soal Utama -->
+        <div class="quiz-card rounded-3xl p-5 sm:p-7 space-y-6">
+          <!-- Bagian Atas Soal: Nomor Soal + Hitungan Mundur -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
+            <div class="space-y-1">
+              <span id="question-counter" class="inline-block text-xs font-extrabold uppercase tracking-wider text-purple-300 bg-purple-950/90 border border-purple-500/30 px-3 py-1 rounded-full">
+                Soal 1 dari 33
+              </span>
+              <p id="question-category" class="text-xs text-slate-400">
+                Biologi Kelas IX — Semester Ganjil
+              </p>
+            </div>
+
+            <!-- Hitungan Mundur (Countdown Timer) -->
+            <div id="timer-box" class="flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-slate-900 border-2 border-cyan-400/60 text-cyan-200 font-extrabold shadow-inner">
+              <svg class="w-5 h-5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <circle cx="12" cy="13" r="8" />
+                <path d="M12 9v4l2.5 2.5" />
+                <path d="M9.5 2h5" />
+              </svg>
+              <div class="text-right">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400 leading-none">Waktu Tersisa</span>
+                <span id="timer-display" class="text-lg sm:text-xl font-black text-cyan-300 tabular-nums">30s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bar Waktu Berjalan -->
+          <div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+            <div id="timer-progress-bar" class="h-full bg-cyan-400 transition-all duration-300" style="width: 100%;"></div>
+          </div>
+
+          <!-- Teks Pertanyaan -->
+          <div class="space-y-2">
+            <h2 id="question-text" class="text-lg sm:text-xl font-bold text-white leading-relaxed">
+              Memuat pertanyaan...
+            </h2>
+          </div>
+
+          <!-- Daftar Opsi Jawaban -->
+          <div id="options-container" class="grid grid-cols-1 gap-3">
+            <!-- Tombol opsi di-render secara dinamis -->
+          </div>
+
+          <!-- Umpan Balik Instan & Tombol Lanjut -->
+          <div id="feedback-panel" class="hidden rounded-2xl p-4 sm:p-5 border transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <p id="feedback-title" class="text-base font-extrabold"></p>
+                <p id="feedback-detail" class="text-xs sm:text-sm leading-relaxed"></p>
+              </div>
+              <button
+                id="next-question-btn"
+                type="button"
+                class="w-full sm:w-auto shrink-0 px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm shadow-md transition cursor-pointer"
+              >
+                Soal Berikutnya →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== LAYAR 3: HASIL AKHIR & REVIEW ==================== -->
+      <section id="result-screen" class="hidden space-y-6">
+        <!-- Kartu Judul Kuis, Skor & Narasi Galactus -->
+        <div class="quiz-card rounded-3xl p-6 sm:p-8 galactus-glow space-y-6">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-800">
+            <div class="space-y-2 max-w-2xl">
+              <p class="text-xs font-extrabold uppercase tracking-widest text-fuchsia-400">
+                Laporan Akhir Pertempuran Kosmik
+              </p>
+              <h2 id="result-quiz-title" class="text-2xl sm:text-3xl font-black text-white">
+                Kuis Biologi Kelas IX — Melawan Galactus
+              </h2>
+              <p class="text-sm text-slate-300">
+                Komandan: <strong id="result-player-name" class="text-amber-300">Penjaga Kosmik</strong> • Durasi: <strong id="result-duration-label" class="text-cyan-300">30 detik/soal</strong>
+              </p>
+              <p id="galactus-outcome-narrative" class="text-sm sm:text-base text-slate-200 bg-slate-900/90 border border-slate-700/80 rounded-2xl p-4 leading-relaxed mt-2">
+                Narasi pertarungan melawan Galactus...
+              </p>
+            </div>
+
+            <!-- Kotak Skor Utama -->
+            <div class="bg-slate-950/90 border-2 border-purple-500/50 rounded-3xl p-5 text-center min-w-[210px] shrink-0">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Skor Akhir</p>
+              <p id="final-score-value" class="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-300 via-cyan-300 to-fuchsia-400 my-1">
+                0
+              </p>
+              <p id="score-formula-breakdown" class="text-xs text-slate-400 font-medium">
+                (0 ÷ 33) × 100
+              </p>
+            </div>
+          </div>
+
+          <!-- Ringkasan Statistik -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div class="rounded-2xl bg-emerald-950/50 border border-emerald-500/30 p-4">
+              <p class="text-xs text-emerald-300 font-semibold">Jawaban Benar</p>
+              <p id="summary-correct" class="text-2xl font-black text-emerald-200 mt-1">0</p>
+            </div>
+            <div class="rounded-2xl bg-rose-950/50 border border-rose-500/30 p-4">
+              <p class="text-xs text-rose-300 font-semibold">Jawaban Salah</p>
+              <p id="summary-wrong" class="text-2xl font-black text-rose-200 mt-1">0</p>
+            </div>
+            <div class="rounded-2xl bg-amber-950/50 border border-amber-500/30 p-4">
+              <p class="text-xs text-amber-300 font-semibold">Waktu Habis</p>
+              <p id="summary-timeout" class="text-2xl font-black text-amber-200 mt-1">0</p>
+            </div>
+            <div class="rounded-2xl bg-purple-950/50 border border-purple-500/30 p-4">
+              <p class="text-xs text-purple-300 font-semibold">Sisa HP Galactus</p>
+              <p id="summary-galactus-hp" class="text-2xl font-black text-purple-200 mt-1">100%</p>
+            </div>
+          </div>
+
+          <!-- Tombol Mulai Kuis Baru -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <button
+              id="back-to-lobby-btn"
+              type="button"
+              class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-bold text-sm border border-slate-600 transition cursor-pointer"
+            >
+              ⚙️ Ubah Nama / Durasi
+            </button>
+            <button
+              id="restart-quiz-btn"
+              type="button"
+              class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 hover:from-fuchsia-500 hover:via-purple-500 hover:to-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-purple-900/50 border border-purple-300/30 transition cursor-pointer"
+            >
+              🔄 Mulai Kuis Baru (Acak Ulang)
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Review Seluruh Soal -->
+        <div class="quiz-card rounded-3xl p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+            <div>
+              <h3 class="text-xl font-extrabold text-white">Review Lengkap Semua Soal</h3>
+              <p class="text-xs sm:text-sm text-slate-400">
+                Periksa kembali setiap pertanyaan, jawaban yang Anda pilih, dan kunci jawaban yang benar.
+              </p>
+            </div>
+            <span id="review-count-badge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-slate-900 border border-slate-700 text-slate-300">
+              33 Soal Ditinjau
+            </span>
+          </div>
+
+          <div id="review-list" class="space-y-4">
+            <!-- Item review di-render secara dinamis -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full border-t border-slate-800/70 bg-slate-950/70 py-4 px-4 text-center text-xs text-slate-400">
+      Kuis Biologi Kelas IX — Melawan Galactus • Bank Soal: x IX STL BIO S GANJIL 2022-2023.docx
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * BANK SOAL LENGKAP (33 SOAL) — x IX STL BIO S GANJIL 2022-2023.docx
+     * Setiap objek memiliki:
+     * - id: nomor urutan asli dokumen
+     * - question: teks pertanyaan lengkap
+     * - correctAnswer: kunci jawaban yang benar
+     * - wrongOptions: array opsi pengecoh/pilihan lain
+     * =========================================================================
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        question: "Pergiliran keturunan lumut yang benar adalah...",
+        correctAnswer: "Spora-protonema-lumut-anteridium/arkegonium- sperma /ovum-zigot-sporogonium-spora",
+        wrongOptions: [
+          "Spora-protalium-anteridium/arkegonium-sperma/ovum-zigot-sporogonium-spora",
+          "Spora-protonema-anteridium/arkegonium-sperma/ovum-zigot-paku-spora",
+          "Spora-protalium- sporogonium-anteridium/arkegonium- spora"
+        ]
+      },
+      {
+        id: 2,
+        question: "Tahapan yang benar ketika pembelahan sel adalah...",
+        correctAnswer: "Profase-metafase-anafase-telofase",
+        wrongOptions: [
+          "Profase-anafase-metafase-telofase",
+          "Profase-telofase-metafase-anafase",
+          "Profase-metafase-telofase-anafase"
+        ]
+      },
+      {
+        id: 3,
+        question: "Perhatikan ciri pembelahan sel berikut: (1) Terjadi pada sel tubuh, (2) Jumlah kromosom sel anak separuh dari kromosom sel induk, (3) Jumlah kromosom sel anak sama dengan kromosom Induk, (4) Berfungsi untuk pembentukan sel kelamin, (5) Pembelahan berlangsung 2 kali, (6) Berfungsi untuk pertumbuhan. Ciri-ciri pembelahan sel secara mitosis adalah...",
+        correctAnswer: "1-3-6",
+        wrongOptions: [
+          "1-3-5",
+          "2-4-6",
+          "3-5-2"
+        ]
+      },
+      {
+        id: 4,
+        question: "Mengacu pada ciri pembelahan sel yang sama (1. Terjadi pada sel tubuh, 2. Kromosom separuh induk, 3. Kromosom sama dengan induk, 4. Pembentukan sel kelamin, 5. Pembelahan 2 kali, 6. Pertumbuhan), ciri pembelahan meiosis adalah...",
+        correctAnswer: "2-4-5",
+        wrongOptions: [
+          "2-6-5",
+          "5-2-4",
+          "4-3-2",
+          "3-2-1"
+        ]
+      },
+      {
+        id: 5,
+        question: "Siklus hidup tumbuhan memperlihatkan suatu pergiliran keturunan antara gametofit dengan sporofit disebut...",
+        correctAnswer: "Metagenesis",
+        wrongOptions: [
+          "Metamorfosis",
+          "Metabolisme",
+          "Perkembangbiakan"
+        ]
+      },
+      {
+        id: 6,
+        question: "Hormon tumbuhan yang berfungsi dalam pematangan buah serta pengguguran daun dan bunga adalah...",
+        correctAnswer: "Etilena",
+        wrongOptions: [
+          "Giberelin",
+          "Sitokinin",
+          "Auksin"
+        ]
+      },
+      {
+        id: 7,
+        question: "Spora tumbuhan paku akan berkecambah menjadi.....sedangkan spora tumbuhan lumut akan berkecambah menjadi......",
+        correctAnswer: "Protalium-protonema",
+        wrongOptions: [
+          "Anteridium arkegonium",
+          "Gametofit-sporofit",
+          "Protonema-protalium"
+        ]
+      },
+      {
+        id: 8,
+        question: "Dari kelompok hewan-hewan berikut ini, yang telurnya bercangkang adalah....",
+        correctAnswer: "Penyu, ular dan burung",
+        wrongOptions: [
+          "lkan, kadal dan ayam",
+          "Burung, ular dan katak",
+          "Tikus, ayam dan cacing"
+        ]
+      },
+      {
+        id: 9,
+        question: "Jumlah sel telur yang dihasilkan oleh hewan mamalia hanya sedikit, tetapi kemungkinan terjadi fertilisasi besar, karena...",
+        correctAnswer: "Proses fertilisasinya di dalam tubuh",
+        wrongOptions: [
+          "Tingkat perkembangbiakannya rendah",
+          "Mamalia harus menyusui anaknya",
+          "Proses fertilisasinya melibatkan dua individu"
+        ]
+      },
+      {
+        id: 10,
+        question: "Diketahui organisme: 1. Ubur-ubur, 2. Amuba, 3. Planaria, 4. Paramecium, 5. Hydra, 6. Obelia. Makhluk hidup yang berkembang biak vegetatif secara membelah diri adalah...",
+        correctAnswer: "4 dan 2",
+        wrongOptions: [
+          "1 dan 6",
+          "3 dan 2",
+          "5 dan 6"
+        ]
+      },
+      {
+        id: 11,
+        question: "Diketahui organisme: 1. Ubur-ubur, 2. Amuba, 3. Planaria, 4. Paramecium, 5. Hydra, 6. Obelia. Organisme yang menghasilkan generasinya melalui pemutusan tubuhnya menjadi beberapa bagian dan berkembang menjadi individu baru, adalah nomor...",
+        correctAnswer: "3",
+        wrongOptions: [
+          "4",
+          "1",
+          "5"
+        ]
+      },
+      {
+        id: 12,
+        question: "Diketahui organisme: 1. Ubur-ubur, 2. Amuba, 3. Planaria, 4. Paramecium, 5. Hydra, 6. Obelia. Reproduksi dengan cara membentuk tunas, terjadi pada organisme nomor...",
+        correctAnswer: "6, 1 dan 5",
+        wrongOptions: [
+          "5, 1 dan 2",
+          "4, 6 dan 3",
+          "6, 4 dan 2"
+        ]
+      },
+      {
+        id: 13,
+        question: "Alat reproduksi reptil Jantan yang benar adalah...",
+        correctAnswer: "Testis-epididimis-vas deferens-kloaka-hemipenis",
+        wrongOptions: [
+          "Testis-epididimis-vas deferens- urogenital",
+          "Testis-epididimis-vas deferens-uretra-penis",
+          "Testis-epididimis-vas deferens- kloaka"
+        ]
+      },
+      {
+        id: 14,
+        question: "Bila suatu organisme memiliki kromosom 2n, maka...",
+        correctAnswer: "Semua sel organisme berkromosom 2n, kecuali sel kelamin berkromosom n",
+        wrongOptions: [
+          "Semua sel pada organisme itu berkromosom n",
+          "Jumlah kromosom pada setiap sel tidak tentu",
+          "Setengah sel tubuhnya berkromosom 2n dan sebagian lagi berkromosom n"
+        ]
+      },
+      {
+        id: 15,
+        question: "Telur-nimfa-imago. Perkembangan ini terjadi pada hewan.....",
+        correctAnswer: "Kecoak dan belalang",
+        wrongOptions: [
+          "Katak dan kupu-kupu",
+          "Belalang dan katak",
+          "Kupu-upu dan kecoa"
+        ]
+      },
+      {
+        id: 16,
+        question: "Kromosom yang menentukan jenis kelamin disebut...",
+        correctAnswer: "Gonosom",
+        wrongOptions: [
+          "Autosom",
+          "Kromosom tubuh",
+          "Somatis"
+        ]
+      },
+      {
+        id: 17,
+        question: "Spermatosit primer akan membelah secara....... dan menghasilkan sel baru dengan jumlah kromosomnya...dari sel induknya.",
+        correctAnswer: "Meiosis-setengah",
+        wrongOptions: [
+          "Meiosis - sama",
+          "Mitosis-sama",
+          "Mitosis-setengah"
+        ]
+      },
+      {
+        id: 18,
+        question: "Pada metamorfosis, terdapat fase yang mempunyai bentuk tubuh mirip dengan bentuk tubuh dewasa. Fase ini disebut...",
+        correctAnswer: "Nimfa",
+        wrongOptions: [
+          "Larva",
+          "Pupa",
+          "Kepompong"
+        ]
+      },
+      {
+        id: 19,
+        question: "Jumlah sel yang dihasilkan pada proses oogenesis adalah........sel, terdiri dari....",
+        correctAnswer: "4 sel- 3 sel badan kutub dan 1 ovum",
+        wrongOptions: [
+          "4 sel- 2 sel badan kutub dan 2 ovum",
+          "4 sel- 4 sel sperma yang fungsional semua",
+          "4 sel- 2 sel sperma dan 2 ovum"
+        ]
+      },
+      {
+        id: 20,
+        question: "Pada tumbuhan lumut dan paku, yang merupakan tahapan yang dominan dan dapat diamati adalah....",
+        correctAnswer: "Gametofit-Sporofit",
+        wrongOptions: [
+          "Sporofit-Gametofit",
+          "Gametofit Protonema",
+          "Sporofit-Protalium"
+        ]
+      },
+      {
+        id: 21,
+        question: "Kelembaban menunjukkan kandungan air di tanah dan udara. Jika............rendah, maka...tinggi.",
+        correctAnswer: "Kelembaban - transpirasi",
+        wrongOptions: [
+          "Udara - air",
+          "Penguapan-penyerapan",
+          "Suhu-cahaya"
+        ]
+      },
+      {
+        id: 22,
+        question: "Pada pembentukan sel kelamin betina tumbuhan menghasilkan...... sel baru. Diantaranya...... adalah .....ovum.",
+        correctAnswer: "8 sel-1 sel",
+        wrongOptions: [
+          "6 sel-1 sel",
+          "8 sel-2 sel",
+          "3 sel-1 sel"
+        ]
+      },
+      {
+        id: 23,
+        question: "Pada pembentukan sel kelamin jantan tumbuhan, dihasilkan serbuk sari yang dilengkapi 2 inti yaitu....",
+        correctAnswer: "Inti generatif dan inti vegetatif",
+        wrongOptions: [
+          "Inti vegetatif dan inti sinergid",
+          "Inti antipoda dan inti generatif",
+          "Inti generatif dan inti polar"
+        ]
+      },
+      {
+        id: 24,
+        question: "Pernyataan berikut adalah fungsi pembelahan sel secara mitosis, kecuali...",
+        correctAnswer: "Untuk pembentukan sel kelamin",
+        wrongOptions: [
+          "Untuk pertumbuhan",
+          "Untuk regenerasi sel",
+          "Untuk penyembuhan luka"
+        ]
+      },
+      {
+        id: 25,
+        question: "Bila satu bunga hanya memiliki satu alat kelamin saja, benang sari atau putik, disebut...",
+        correctAnswer: "Bunga tidak sempurna",
+        wrongOptions: [
+          "Bunga sempurna",
+          "Bunga hermaprodit",
+          "Bunga lengkap"
+        ]
+      },
+      {
+        id: 26,
+        question: "Setelah penyerbukan, inti yang berfungsi membentuk saluran serbuk sari / buluh serbuk sari adalah...",
+        correctAnswer: "Inti vegetatif",
+        wrongOptions: [
+          "Inti generatif",
+          "Inti antipoda",
+          "Inti sinergid"
+        ]
+      },
+      {
+        id: 27,
+        question: "Ketika pembentukan gamet betina, sel induk megaspora diploid meiosis menghasilkan empat sel megaspora haploid, tetapi hanya satu sel yang menjadi sel megaspora. Kemudia sel megaspora ini membelah mitosis sebanyak.............kali.",
+        correctAnswer: "3",
+        wrongOptions: [
+          "1",
+          "2",
+          "4"
+        ]
+      },
+      {
+        id: 28,
+        question: "Bila dalam satu tangkai bunga terdapat benang sari dan putik, disebut...",
+        correctAnswer: "Bunga sempurna",
+        wrongOptions: [
+          "Bunga berumah dua",
+          "Bunga lengkap",
+          "Bunga tidak sempurna"
+        ]
+      },
+      {
+        id: 29,
+        question: "Bila serbuk sari dan putik berasal dari bunga berbeda dalam satu pohon di sebut...",
+        correctAnswer: "Penyerbukan tetangga",
+        wrongOptions: [
+          "Penyerbukan bastar",
+          "Penyerbukan sendiri",
+          "Penyerbukan silang"
+        ]
+      },
+      {
+        id: 30,
+        question: "Setelah penyerbukan inti generatif membelah secara mitosis di....",
+        correctAnswer: "Buluh serbuk sari",
+        wrongOptions: [
+          "Mikrofil",
+          "Kepala sari",
+          "Kotak sari"
+        ]
+      },
+      {
+        id: 31,
+        question: "Berikut ini yang merupakan bagian bunga lengkap adalah...",
+        correctAnswer: "Kelopak - mahkota - benang sari - putik",
+        wrongOptions: [
+          "Kelopak - dasar bunga - benang sari - mahkota",
+          "Mahkota - tangkai bunga - dasar bunga - benang sari",
+          "Kelopak - putik - tangkai bunga – mahkota"
+        ]
+      },
+      {
+        id: 32,
+        question: "Berikut adalah ciri-ciri pembelahan sel secara meiosis, kecuali...",
+        correctAnswer: "Berfungsi untuk pertumbuhan",
+        wrongOptions: [
+          "Jumlah kromosom sel baru setengah dari kromosom sel induk",
+          "Terjadi 2 kali pembelahan",
+          "Menghasilkan 4 sel baru"
+        ]
+      },
+      {
+        id: 33,
+        question: "Alogami terjadi bila serbuk sari dan putik berasal dari tanaman yang berasal dari...",
+        correctAnswer: "Tumbuhan sejenis tetapi berbeda pohon",
+        wrongOptions: [
+          "Tumbuhan berbeda varietas",
+          "Satu bunga",
+          "Satu pohon berbeda bunga"
+        ]
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * STATE APLIKASI KUIS
+     * =========================================================================
+     */
+    const state = {
+      playerName: "Penjaga Kosmik",
+      durationSeconds: 30, // 15, 30, atau 60 detik
+      questions: [], // Daftar soal teracak beserta opsi jawaban teracak
+      currentIndex: 0,
+      timeLeft: 30,
+      timerId: null,
+      isAnswered: false,
+      reviews: [] // Menyimpan rekap jawaban setiap soal
+    };
+
+    // Referensi elemen DOM
+    const el = {
+      startScreen: document.getElementById("start-screen"),
+      quizScreen: document.getElementById("quiz-screen"),
+      resultScreen: document.getElementById("result-screen"),
+      headerPlayerBadge: document.getElementById("header-player-badge"),
+      badgePlayerName: document.getElementById("badge-player-name"),
+      playerNameInput: document.getElementById("player-name-input"),
+      durationBtns: document.querySelectorAll(".duration-btn"),
+      selectedDurationNote: document.getElementById("selected-duration-note"),
+      startQuizBtn: document.getElementById("start-quiz-btn"),
+      totalQuestionsLabel: document.getElementById("total-questions-label"),
+      statTotalSoal: document.getElementById("stat-total-soal"),
+
+      // Elemen pertarungan & soal
+      battleStatusText: document.getElementById("battle-status-text"),
+      liveCorrectCount: document.getElementById("live-correct-count"),
+      galactusHpText: document.getElementById("galactus-hp-text"),
+      galactusHpBar: document.getElementById("galactus-hp-bar"),
+      questionCounter: document.getElementById("question-counter"),
+      timerBox: document.getElementById("timer-box"),
+      timerDisplay: document.getElementById("timer-display"),
+      timerProgressBar: document.getElementById("timer-progress-bar"),
+      questionText: document.getElementById("question-text"),
+      optionsContainer: document.getElementById("options-container"),
+      feedbackPanel: document.getElementById("feedback-panel"),
+      feedbackTitle: document.getElementById("feedback-title"),
+      feedbackDetail: document.getElementById("feedback-detail"),
+      nextQuestionBtn: document.getElementById("next-question-btn"),
+
+      // Elemen hasil akhir & review
+      resultQuizTitle: document.getElementById("result-quiz-title"),
+      resultPlayerName: document.getElementById("result-player-name"),
+      resultDurationLabel: document.getElementById("result-duration-label"),
+      galactusOutcomeNarrative: document.getElementById("galactus-outcome-narrative"),
+      finalScoreValue: document.getElementById("final-score-value"),
+      scoreFormulaBreakdown: document.getElementById("score-formula-breakdown"),
+      summaryCorrect: document.getElementById("summary-correct"),
+      summaryWrong: document.getElementById("summary-wrong"),
+      summaryTimeout: document.getElementById("summary-timeout"),
+      summaryGalactusHp: document.getElementById("summary-galactus-hp"),
+      reviewCountBadge: document.getElementById("review-count-badge"),
+      reviewList: document.getElementById("review-list"),
+      backToLobbyBtn: document.getElementById("back-to-lobby-btn"),
+      restartQuizBtn: document.getElementById("restart-quiz-btn")
+    };
+
+    /**
+     * Mengacak isi array menggunakan algoritma Fisher-Yates (tidak memodifikasi array asli).
+     */
+    function shuffleArray(sourceArray) {
+      const arr = [...sourceArray];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    /**
+     * Memformat durasi detik menjadi label manusiawi.
+     */
+    function formatDurationLabel(seconds) {
+      if (seconds === 60) return "1 menit (60 detik)";
+      return `${seconds} detik`;
+    }
+
+    /**
+     * Menghentikan interval timer aktif secara aman.
+     */
+    function stopTimer() {
+      if (state.timerId !== null) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    /**
+     * Mengatur pilihan durasi waktu pada layar awal.
+     */
+    function handleDurationSelection(seconds) {
+      state.durationSeconds = seconds;
+      el.durationBtns.forEach((btn) => {
+        const btnSec = Number(btn.getAttribute("data-duration"));
+        const isActive = btnSec === seconds;
+        if (isActive) {
+          btn.className =
+            "duration-btn rounded-xl px-3 py-3 text-sm font-bold border transition bg-purple-600 text-white border-purple-300 shadow-md shadow-purple-900/50";
+        } else {
+          btn.className =
+            "duration-btn rounded-xl px-3 py-3 text-sm font-bold border transition bg-slate-900 text-slate-200 border-slate-600 hover:border-purple-400";
+        }
+      });
+      el.selectedDurationNote.textContent = `Durasi aktif: ${formatDurationLabel(seconds)} setiap soal.`;
+    }
+
+    /**
+     * Mempersiapkan sesi kuis baru: mengacak urutan 33 soal dan mengacak opsi setiap soal.
+     */
+    function buildShuffledSession() {
+      const shuffledQuestions = shuffleArray(QUESTION_BANK).map((item) => {
+        const combinedOptions = [item.correctAnswer, ...item.wrongOptions];
+        const shuffledOptions = shuffleArray(combinedOptions);
+        return {
+          id: item.id,
+          question: item.question,
+          correctAnswer: item.correctAnswer,
+          options: shuffledOptions
+        };
+      });
+
+      state.questions = shuffledQuestions;
+      state.currentIndex = 0;
+      state.reviews = [];
+      state.isAnswered = false;
+    }
+
+    /**
+     * Memperbarui bar HP Galactus berdasarkan jumlah jawaban benar sejauh ini.
+     * Semakin banyak jawaban benar, semakin besar damage yang diterima Galactus.
+     */
+    function updateBattleHud() {
+      const total = state.questions.length || QUESTION_BANK.length;
+      const correctCount = state.reviews.filter((r) => r.status === "correct").length;
+      const damagePercent = (correctCount / total) * 100;
+      const remainingHp = Math.max(0, Math.round(100 - damagePercent));
+
+      el.liveCorrectCount.textContent = String(correctCount);
+      el.galactusHpText.textContent = `${remainingHp}%`;
+      el.galactusHpBar.style.width = `${remainingHp}%`;
+
+      if (remainingHp === 0) {
+        el.battleStatusText.textContent = "Energi kosmik Galactus lumpuh total oleh serangan Biologi Anda!";
+      } else if (remainingHp <= 40) {
+        el.battleStatusText.textContent = "Galactus terdesak hebat! Teruskan serangan pengetahuan Anda!";
+      } else if (remainingHp <= 75) {
+        el.battleStatusText.textContent = "Perisai Galactus mulai retak akibat tembakan energi Anda.";
+      } else {
+        el.battleStatusText.textContent = "Galactus mengancam sektor tata surya! Jawab dengan tepat!";
+      }
+    }
+
+    /**
+     * Memulai kuis baru dari layar awal atau tombol mulai ulang.
+     */
+    function startQuiz() {
+      stopTimer();
+
+      const rawName = el.playerNameInput.value.trim();
+      state.playerName = rawName.length > 0 ? rawName : "Penjaga Kosmik";
+
+      buildShuffledSession();
+      updateBattleHud();
+
+      // Tampilkan badge nama pemain di header
+      el.badgePlayerName.textContent = state.playerName;
+      el.headerPlayerBadge.classList.remove("hidden");
+      el.headerPlayerBadge.classList.add("flex");
+
+      // Ganti ke layar kuis
+      el.startScreen.classList.add("hidden");
+      el.resultScreen.classList.add("hidden");
+      el.quizScreen.classList.remove("hidden");
+
+      renderCurrentQuestion();
+    }
+
+    /**
+     * Merender soal aktif beserta pilihan jawaban yang sudah diacak.
+     */
+    function renderCurrentQuestion() {
+      stopTimer();
+      state.isAnswered = false;
+
+      const currentQ = state.questions[state.currentIndex];
+      const totalQ = state.questions.length;
+
+      el.questionCounter.textContent = `Soal ${state.currentIndex + 1} dari ${totalQ}`;
+      el.questionText.textContent = currentQ.question;
+
+      // Sembunyikan panel umpan balik
+      el.feedbackPanel.classList.add("hidden");
+      el.feedbackPanel.className = "hidden rounded-2xl p-4 sm:p-5 border transition-all";
+
+      // Render tombol opsi jawaban (huruf A, B, C, D, ...)
+      el.optionsContainer.innerHTML = "";
+      const letters = ["A", "B", "C", "D", "E", "F"];
+
+      currentQ.options.forEach((optionText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn w-full text-left rounded-2xl px-4 py-3.5 sm:px-5 sm:py-4 flex items-start gap-3.5 cursor-pointer";
+        btn.setAttribute("data-option-value", optionText);
+
+        const badge = document.createElement("span");
+        badge.className = "w-7 h-7 rounded-lg bg-slate-950 text-purple-300 border border-purple-400/40 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5";
+        badge.textContent = letters[idx] || String(idx + 1);
+
+        const label = document.createElement("span");
+        label.className = "text-sm sm:text-base font-medium leading-snug flex-1";
+        label.textContent = optionText;
+
+        btn.appendChild(badge);
+        btn.appendChild(label);
+
+        btn.addEventListener("click", () => handleSelectAnswer(optionText));
+        el.optionsContainer.appendChild(btn);
+      });
+
+      // Mulai hitungan mundur untuk soal ini
+      startQuestionTimer();
+    }
+
+    /**
+     * Memulai hitungan mundur waktu per soal.
+     */
+    function startQuestionTimer() {
+      state.timeLeft = state.durationSeconds;
+      updateTimerVisual();
+
+      state.timerId = setInterval(() => {
+        if (state.isAnswered) {
+          stopTimer();
+          return;
+        }
+
+        state.timeLeft -= 1;
+        updateTimerVisual();
+
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          handleTimeExpired();
+        }
+      }, 1000);
+    }
+
+    /**
+     * Memperbarui angka & bar hitungan mundur di bagian atas soal.
+     */
+    function updateTimerVisual() {
+      const safeTime = Math.max(0, state.timeLeft);
+      const ratio = (safeTime / state.durationSeconds) * 100;
+
+      el.timerDisplay.textContent = `${safeTime}d`;
+      el.timerProgressBar.style.width = `${ratio}%`;
+
+      if (safeTime <= 5) {
+        el.timerBox.className =
+          "flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-rose-950/90 border-2 border-rose-400 text-rose-200 font-extrabold animate-pulse";
+        el.timerDisplay.className = "text-lg sm:text-xl font-black text-rose-300 tabular-nums";
+        el.timerProgressBar.className = "h-full bg-rose-500 transition-all duration-300";
+      } else if (safeTime <= Math.ceil(state.durationSeconds * 0.35)) {
+        el.timerBox.className =
+          "flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-amber-950/90 border-2 border-amber-400 text-amber-200 font-extrabold";
+        el.timerDisplay.className = "text-lg sm:text-xl font-black text-amber-300 tabular-nums";
+        el.timerProgressBar.className = "h-full bg-amber-400 transition-all duration-300";
+      } else {
+        el.timerBox.className =
+          "flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-slate-900 border-2 border-cyan-400/60 text-cyan-200 font-extrabold";
+        el.timerDisplay.className = "text-lg sm:text-xl font-black text-cyan-300 tabular-nums";
+        el.timerProgressBar.className = "h-full bg-cyan-400 transition-all duration-300";
+      }
+    }
+
+    /**
+     * Mewarnai tombol opsi setelah pemain menjawab atau waktu habis:
+     * - Jawaban benar: hijau (.option-correct)
+     * - Jawaban salah yang dipilih: merah (.option-wrong)
+     * - Opsi lain: diredam (.option-dimmed)
+     */
+    function highlightOptions(selectedOption, correctAnswer) {
+      const buttons = el.optionsContainer.querySelectorAll("button[data-option-value]");
+      buttons.forEach((btn) => {
+        btn.disabled = true;
+        btn.classList.remove("cursor-pointer");
+        const val = btn.getAttribute("data-option-value");
+
+        if (val === correctAnswer) {
+          btn.classList.add("option-correct");
+        } else if (selectedOption !== null && val === selectedOption && val !== correctAnswer) {
+          btn.classList.add("option-wrong");
+        } else {
+          btn.classList.add("option-dimmed");
+        }
+      });
+    }
+
+    /**
+     * Menangani klik pilihan jawaban oleh pemain.
+     */
+    function handleSelectAnswer(selectedOption) {
+      if (state.isAnswered) return;
+      state.isAnswered = true;
+      stopTimer();
+
+      const currentQ = state.questions[state.currentIndex];
+      const isCorrect = selectedOption === currentQ.correctAnswer;
+
+      highlightOptions(selectedOption, currentQ.correctAnswer);
+
+      state.reviews.push({
+        questionNumber: state.currentIndex + 1,
+        bankId: currentQ.id,
+        question: currentQ.question,
+        userAnswer: selectedOption,
+        correctAnswer: currentQ.correctAnswer,
+        status: isCorrect ? "correct" : "wrong"
+      });
+
+      updateBattleHud();
+
+      el.feedbackPanel.classList.remove("hidden");
+      if (isCorrect) {
+        el.feedbackPanel.classList.add("bg-emerald-950/80", "border-emerald-500/60");
+        el.feedbackTitle.className = "text-base font-extrabold text-emerald-300";
+        el.feedbackTitle.textContent = "✅ Jawaban Benar! Serangan Kosmik Menghantam Galactus!";
+        el.feedbackDetail.className = "text-xs sm:text-sm text-emerald-100";
+        el.feedbackDetail.textContent = `Energi Biologi ${state.playerName} tepat sasaran dan mengurangi HP Galactus.`;
+      } else {
+        el.feedbackPanel.classList.add("bg-rose-950/80", "border-rose-500/60");
+        el.feedbackTitle.className = "text-base font-extrabold text-rose-300";
+        el.feedbackTitle.textContent = "❌ Jawaban Kurang Tepat! Galactus Menangkis Serangan!";
+        el.feedbackDetail.className = "text-xs sm:text-sm text-rose-100";
+        el.feedbackDetail.textContent = `Jawaban yang benar adalah: "${currentQ.correctAnswer}".`;
+      }
+
+      updateNextButtonLabel();
+    }
+
+    /**
+     * Menangani kondisi ketika hitungan mundur mencapai 0 detik.
+     */
+    function handleTimeExpired() {
+      if (state.isAnswered) return;
+      state.isAnswered = true;
+
+      const currentQ = state.questions[state.currentIndex];
+      highlightOptions(null, currentQ.correctAnswer);
+
+      state.reviews.push({
+        questionNumber: state.currentIndex + 1,
+        bankId: currentQ.id,
+        question: currentQ.question,
+        userAnswer: "Waktu Habis (Tidak Menjawab)",
+        correctAnswer: currentQ.correctAnswer,
+        status: "timeout"
+      });
+
+      updateBattleHud();
+
+      el.feedbackPanel.classList.remove("hidden");
+      el.feedbackPanel.classList.add("bg-amber-950/85", "border-amber-500/60");
+      el.feedbackTitle.className = "text-base font-extrabold text-amber-300";
+      el.feedbackTitle.textContent = "⏰ Waktu Habis! Galactus Memanfaatkan Kelengahan!";
+      el.feedbackDetail.className = "text-xs sm:text-sm text-amber-100";
+      el.feedbackDetail.textContent = `Kunci jawaban yang benar: "${currentQ.correctAnswer}".`;
+
+      updateNextButtonLabel();
+    }
+
+    /**
+     * Menyesuaikan teks tombol lanjut pada soal terakhir.
+     */
+    function updateNextButtonLabel() {
+      const isLast = state.currentIndex >= state.questions.length - 1;
+      el.nextQuestionBtn.textContent = isLast
+        ? "Lihat Hasil & Review Pertempuran →"
+        : "Soal Berikutnya →";
+    }
+
+    /**
+     * Melanjutkan ke soal berikutnya atau menampilkan layar hasil akhir.
+     */
+    function handleNextQuestion() {
+      if (!state.isAnswered) return;
+
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex += 1;
+        renderCurrentQuestion();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        showFinalResult();
+      }
+    }
+
+    /**
+     * Menghitung skor akhir dengan rumus: (Jumlah Benar / Total Soal) * 100
+     * dan menampilkan layar hasil + review seluruh soal.
+     */
+    function showFinalResult() {
+      stopTimer();
+
+      const totalQuestions = state.questions.length;
+      const correctCount = state.reviews.filter((r) => r.status === "correct").length;
+      const wrongCount = state.reviews.filter((r) => r.status === "wrong").length;
+      const timeoutCount = state.reviews.filter((r) => r.status === "timeout").length;
+
+      const rawScore = totalQuestions > 0 ? (correctCount / totalQuestions) * 100 : 0;
+      const formattedScore = Number.isInteger(rawScore)
+        ? String(rawScore)
+        : rawScore.toFixed(2).replace(/\.?0+$/, "");
+
+      const remainingHp = Math.max(0, Math.round(100 - (correctCount / totalQuestions) * 100));
+
+      el.quizScreen.classList.add("hidden");
+      el.resultScreen.classList.remove("hidden");
+
+      el.resultQuizTitle.textContent = "Kuis Biologi Kelas IX — Melawan Galactus";
+      el.resultPlayerName.textContent = state.playerName;
+      el.resultDurationLabel.textContent = formatDurationLabel(state.durationSeconds);
+
+      el.finalScoreValue.textContent = formattedScore;
+      el.scoreFormulaBreakdown.textContent = `(${correctCount} ÷ ${totalQuestions}) × 100 = ${formattedScore}`;
+
+      el.summaryCorrect.textContent = String(correctCount);
+      el.summaryWrong.textContent = String(wrongCount);
+      el.summaryTimeout.textContent = String(timeoutCount);
+      el.summaryGalactusHp.textContent = `${remainingHp}%`;
+      el.reviewCountBadge.textContent = `${totalQuestions} Soal Ditinjau`;
+
+      // Narasi akhir pertempuran melawan Galactus
+      if (rawScore >= 85) {
+        el.galactusOutcomeNarrative.textContent =
+          `Kemenangan Gemilang! Komandan ${state.playerName} memancarkan gelombang energi Biologi berkekuatan ${formattedScore} poin. Galactus mundur ke tepian galaksi dan Bumi berhasil diselamatkan!`;
+      } else if (rawScore >= 60) {
+        el.galactusOutcomeNarrative.textContent =
+          `Pertarungan Sengit! Serangan ${state.playerName} meraih skor ${formattedScore} poin dan melukai Galactus (sisa HP ${remainingHp}%). Sedikit latihan lagi pada review di bawah untuk mengalahkannya sepenuhnya!`;
+      } else {
+        el.galactusOutcomeNarrative.textContent =
+          `Galactus Masih Mengancam! Skor ${state.playerName} saat ini ${formattedScore} poin dengan sisa HP Galactus ${remainingHp}%. Pelajari kunci jawaban pada daftar review di bawah, lalu acak ulang kuis untuk serangan balasan!`;
+      }
+
+      renderReviewList();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Merender review seluruh soal (pertanyaan, jawaban user, dan jawaban benar).
+     */
+    function renderReviewList() {
+      el.reviewList.innerHTML = "";
+
+      state.reviews.forEach((item) => {
+        const card = document.createElement("article");
+        let borderClass = "border-slate-700/80 bg-slate-900/80";
+        let statusBadgeHtml = "";
+
+        if (item.status === "correct") {
+          borderClass = "border-emerald-500/40 bg-slate-900/90";
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-950 text-emerald-300 border border-emerald-500/40">✓ Benar</span>`;
+        } else if (item.status === "wrong") {
+          borderClass = "border-rose-500/40 bg-slate-900/90";
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-950 text-rose-300 border border-rose-500/40">✕ Salah</span>`;
+        } else {
+          borderClass = "border-amber-500/40 bg-slate-900/90";
+          statusBadgeHtml = `<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-950 text-amber-300 border border-amber-500/40">⏰ Waktu Habis</span>`;
+        }
+
+        card.className = `rounded-2xl border p-4 sm:p-5 space-y-3 ${borderClass}`;
+
+        const topRow = document.createElement("div");
+        topRow.className = "flex flex-wrap items-center justify-between gap-2";
+
+        const qNumLabel = document.createElement("span");
+        qNumLabel.className = "text-xs font-extrabold uppercase tracking-wider text-purple-300";
+        qNumLabel.textContent = `Soal #${item.questionNumber} (Bank #${item.bankId})`;
+
+        topRow.appendChild(qNumLabel);
+        topRow.insertAdjacentHTML("beforeend", statusBadgeHtml);
+
+        const qTitle = document.createElement("p");
+        qTitle.className = "text-sm sm:text-base font-bold text-white leading-relaxed";
+        qTitle.textContent = item.question;
+
+        const answersGrid = document.createElement("div");
+        answersGrid.className = "grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1";
+
+        // Kotak jawaban yang dipilih pengguna
+        const userBox = document.createElement("div");
+        const userBoxTone =
+          item.status === "correct"
+            ? "bg-emerald-950/60 border-emerald-500/40 text-emerald-100"
+            : item.status === "timeout"
+            ? "bg-amber-950/60 border-amber-500/40 text-amber-100"
+            : "bg-rose-950/60 border-rose-500/40 text-rose-100";
+        userBox.className = `rounded-xl border p-3 ${userBoxTone}`;
+
+        const userLabel = document.createElement("p");
+        userLabel.className = "text-[11px] font-bold uppercase tracking-wider opacity-80 mb-1";
+        userLabel.textContent = "Jawaban Pilihan Anda";
+
+        const userVal = document.createElement("p");
+        userVal.className = "text-xs sm:text-sm font-semibold";
+        userVal.textContent = item.userAnswer;
+
+        userBox.appendChild(userLabel);
+        userBox.appendChild(userVal);
+
+        // Kotak kunci jawaban yang benar
+        const correctBox = document.createElement("div");
+        correctBox.className = "rounded-xl border bg-emerald-950/50 border-emerald-500/40 text-emerald-100 p-3";
+
+        const correctLabel = document.createElement("p");
+        correctLabel.className = "text-[11px] font-bold uppercase tracking-wider text-emerald-300 mb-1";
+        correctLabel.textContent = "Jawaban yang Benar";
+
+        const correctVal = document.createElement("p");
+        correctVal.className = "text-xs sm:text-sm font-bold text-emerald-200";
+        correctVal.textContent = item.correctAnswer;
+
+        correctBox.appendChild(correctLabel);
+        correctBox.appendChild(correctVal);
+
+        answersGrid.appendChild(userBox);
+        answersGrid.appendChild(correctBox);
+
+        card.appendChild(topRow);
+        card.appendChild(qTitle);
+        card.appendChild(answersGrid);
+
+        el.reviewList.appendChild(card);
+      });
+    }
+
+    /**
+     * Kembali ke layar lobi awal untuk mengubah nama pemain atau durasi waktu.
+     */
+    function returnToLobby() {
+      stopTimer();
+      el.quizScreen.classList.add("hidden");
+      el.resultScreen.classList.add("hidden");
+      el.startScreen.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /**
+     * Inisialisasi awal aplikasi saat dokumen siap.
+     */
+    function initApp() {
+      const count = QUESTION_BANK.length;
+      el.totalQuestionsLabel.textContent = String(count);
+      el.statTotalSoal.textContent = `${count} Soal`;
+
+      el.durationBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sec = Number(btn.getAttribute("data-duration"));
+          handleDurationSelection(sec);
+        });
+      });
+
+      el.startQuizBtn.addEventListener("click", startQuiz);
+      el.nextQuestionBtn.addEventListener("click", handleNextQuestion);
+      el.restartQuizBtn.addEventListener("click", startQuiz);
+      el.backToLobbyBtn.addEventListener("click", returnToLobby);
+
+      // Izinkan menekan Enter pada input nama untuk langsung mulai
+      el.playerNameInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          startQuiz();
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
